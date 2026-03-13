@@ -3,6 +3,7 @@ import Router from './entities/nodes/Router';
 import Edge from './entities/Edge';
 import Node from './entities/nodes/Node';
 import type { NodeType, Position } from '../types';
+import debug from '../debug';
 
 type CellKey = string;
 
@@ -30,7 +31,10 @@ class Simulation {
   createNode(type: NodeType, position: Position): Node | null {
     const key = this.cellKey(position);
 
-    if (this.nodesByPosition.has(key)) return null;
+    if (this.nodesByPosition.has(key)) {
+      debug.log('createNode', 'blocked — cell occupied', { type, position });
+      return null;
+    }
 
     const id = crypto.randomUUID();
     const node = this.nodeFactories[type](id, position);
@@ -38,6 +42,7 @@ class Simulation {
     this.nodesById.set(id, node);
     this.nodesByPosition.set(key, node);
 
+    debug.log('createNode', { type, id, position });
     return node;
   }
 
@@ -52,7 +57,10 @@ class Simulation {
   // ──────────────────── Edge API ────────────────────
 
   createEdge(from: Node, to: Node): Edge | null {
-    if (from === to) return null;
+    if (from === to) {
+      debug.log('createEdge', 'blocked — self-loop', { nodeId: from.id });
+      return null;
+    }
 
     const duplicate = [...this.edgesById.values()].find(
       (e) =>
@@ -60,11 +68,15 @@ class Simulation {
         (e.from === to && e.to === from)
     );
 
-    if (duplicate) return null;
+    if (duplicate) {
+      debug.log('createEdge', 'blocked — duplicate', { fromId: from.id, toId: to.id });
+      return null;
+    }
 
     const edge = new Edge(crypto.randomUUID(), from, to);
     this.edgesById.set(edge.id, edge);
 
+    debug.log('createEdge', { id: edge.id, fromId: from.id, toId: to.id });
     return edge;
   }
 
