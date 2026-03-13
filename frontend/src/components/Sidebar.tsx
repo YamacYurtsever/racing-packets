@@ -1,6 +1,6 @@
 import { Paper, Box, useTheme } from '@mui/material'
-import { EntityCard } from './EntityCard'
-import { ENTITY_TYPES } from '../types'
+import { NodeCard } from './NodeCard'
+import { NODE_TYPES } from '../types'
 
 export function Sidebar() {
   const theme = useTheme()
@@ -22,9 +22,9 @@ export function Sidebar() {
         flexShrink: 0,
       }}
     >
-      <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: "center", gap: 2 }}>
-        {ENTITY_TYPES.map((type) => (
-          <EntityCard key={type} type={type} />
+      <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2 }}>
+        {NODE_TYPES.map((type) => (
+          <NodeCard key={type} type={type} />
         ))}
       </Box>
     </Paper>
