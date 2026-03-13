@@ -10,11 +10,11 @@ declare module '@mui/material/styles' {
     }
   }
   interface PaletteOptions {
-    entity?: {
-      host?: string
-      router?: string
-      edge?: string
-      packet?: string
+    entity: {
+      host: string
+      router: string
+      edge: string
+      packet: string
     }
   }
   interface Theme {
@@ -22,8 +22,8 @@ declare module '@mui/material/styles' {
     sidebar: { width: number }
   }
   interface ThemeOptions {
-    canvas?: { background?: string }
-    sidebar?: { width?: number }
+    canvas: { background: string }
+    sidebar: { width: number }
   }
 }
 
