@@ -1,9 +1,9 @@
-import { Box, useTheme } from '@mui/material'
-import NodeCard from './NodeCard'
-import { NODE_TYPES } from '../types'
+import { Box, useTheme } from '@mui/material';
+import NodeCard from './NodeCard';
+import { NODE_TYPES } from '../types';
 
 const Sidebar = () => {
-  const theme = useTheme()
+  const theme = useTheme();
   const { width, background, borderColor } = theme.sidebar;
 
   return (
@@ -25,7 +25,7 @@ const Sidebar = () => {
         <NodeCard key={type} type={type} />
       ))}
     </Box>
-  )
-}
+  );
+};
 
 export default Sidebar;

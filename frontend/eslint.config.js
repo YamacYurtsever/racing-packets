@@ -19,5 +19,10 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      semi: ['error', 'always'],
+      'func-style': ['error', 'expression'],
+      'prefer-arrow-callback': ['error'],
+    },
   },
 ])

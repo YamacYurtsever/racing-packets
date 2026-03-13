@@ -1,13 +1,13 @@
-import { Paper, Typography, Box, useTheme } from '@mui/material'
-import type { NodeType } from '../types'
+import { Paper, Typography, Box, useTheme } from '@mui/material';
+import type { NodeType } from '../types';
 
 interface NodeCardProps {
   type: NodeType
 }
 
 const NodeCard = ({ type }: NodeCardProps) => {
-  const theme = useTheme()
-  const { color, icon } = theme.nodes[type]
+  const theme = useTheme();
+  const { color, icon } = theme.nodes[type];
   const label = type.toUpperCase();
   const borderColor = theme.sidebar.borderColor;
 
@@ -41,7 +41,7 @@ const NodeCard = ({ type }: NodeCardProps) => {
       <Box sx={{ lineHeight: 0 }}>{icon}</Box>
       <Typography variant="caption">{label}</Typography>
     </Paper>
-  )
-}
+  );
+};
 
 export default NodeCard;
