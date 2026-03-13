@@ -10,7 +10,8 @@ class Simulation {
   routers: Router[] = [];
   edges: Edge[] = [];
 
-  private readonly nodeMap = new Map<string, Node>();
+  private readonly nodeMap = new Map<string, Node>();    // "col,row" → Node (occupancy + position lookup)
+  private readonly nodesById = new Map<string, Node>(); // node.id → Node (fast ID lookup)
 
   private cellKey({ col, row }: Position): string {
     return `${col},${row}`;
@@ -26,11 +27,16 @@ class Simulation {
     if (this.nodeMap.has(key)) return null;
     const node = this.nodeFactories[type](crypto.randomUUID(), position);
     this.nodeMap.set(key, node);
+    this.nodesById.set(node.id, node);
     return node;
   }
 
   nodeAt(position: Position): Node | null {
     return this.nodeMap.get(this.cellKey(position)) ?? null;
+  }
+
+  nodeById(id: string): Node | null {
+    return this.nodesById.get(id) ?? null;
   }
 
   connect(from: Node, to: Node): Edge | null {

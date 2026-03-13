@@ -23,7 +23,7 @@ declare module '@mui/material/styles' {
     edge: {
       color: string
       width: number
-      selectedNodeColor: string
+      selectedNodeOverlayAlpha: number
       previewColor: string
       previewWidth: number
     }
@@ -67,7 +67,7 @@ export const theme = createTheme({
   edge: {
     color: '#aaaaaa',
     width: 3,
-    selectedNodeColor: '#ffeb3b',
+    selectedNodeOverlayAlpha: 0.35,
     previewColor: '#ffffff55',
     previewWidth: 2,
   },

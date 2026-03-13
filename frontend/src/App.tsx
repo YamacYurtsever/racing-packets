@@ -14,16 +14,16 @@ const App = () => {
   const handleNodeDrop = (type: NodeType, position: Position) => {
     const node = simulation.current.place(type, position);
     if (!node) return;
-    canvas.current?.place(type, position);
+    canvas.current?.place(node.id, type, position);
   };
 
-  const handleEdgeCreate = (fromPos: Position, toPos: Position) => {
-    const fromNode = simulation.current.nodeAt(fromPos);
-    const toNode = simulation.current.nodeAt(toPos);
+  const handleEdgeCreate = (fromId: string, toId: string) => {
+    const fromNode = simulation.current.nodeById(fromId);
+    const toNode = simulation.current.nodeById(toId);
     if (!fromNode || !toNode) return;
     const edge = simulation.current.connect(fromNode, toNode);
     if (!edge) return;
-    canvas.current?.drawEdge(fromPos, toPos);
+    canvas.current?.drawEdge(edge.id, fromId, toId, fromNode.position, toNode.position);
   };
 
   return (

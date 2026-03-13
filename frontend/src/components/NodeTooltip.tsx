@@ -19,7 +19,7 @@ interface NodeTooltipProps {
 
 const NodeTooltip = ({ data, onMouseEnter, onMouseLeave }: NodeTooltipProps) => {
   return (
-    <Box onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} sx={{
+    <Box onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onPointerDown={(e) => e.stopPropagation()} sx={{
       position: 'fixed',
       left: data.x,
       top: data.y,
