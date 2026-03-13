@@ -1,6 +1,6 @@
 import type { Position } from '../../types'
 
-export class Host {
+class Host {
   id: string
   position: Position
 
@@ -9,3 +9,5 @@ export class Host {
     this.position = position
   }
 }
+
+export default Host;

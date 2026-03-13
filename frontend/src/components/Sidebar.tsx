@@ -1,32 +1,31 @@
-import { Paper, Box, useTheme } from '@mui/material'
-import { NodeCard } from './NodeCard'
+import { Box, useTheme } from '@mui/material'
+import NodeCard from './NodeCard'
 import { NODE_TYPES } from '../types'
 
-export function Sidebar() {
+const Sidebar = () => {
   const theme = useTheme()
+  const { width, background, borderColor } = theme.sidebar;
 
   return (
-    <Paper
-      square
-      elevation={0}
+    <Box
       sx={{
-        width: theme.sidebar.width,
+        width: width,
         height: '100%',
+        p: 2,
+        background: background,
+        borderRight: '1px solid',
+        borderColor: borderColor,
         display: 'flex',
         flexDirection: 'column',
-        borderRight: '1px solid',
-        borderColor: 'divider',
-        py: 2,
-        px: 1.5,
-        gap: 1,
-        flexShrink: 0,
+        justifyContent: 'center',
+        gap: 2,
       }}
     >
-      <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2 }}>
-        {NODE_TYPES.map((type) => (
-          <NodeCard key={type} type={type} />
-        ))}
-      </Box>
-    </Paper>
+      {NODE_TYPES.map((type) => (
+        <NodeCard key={type} type={type} />
+      ))}
+    </Box>
   )
 }
+
+export default Sidebar;

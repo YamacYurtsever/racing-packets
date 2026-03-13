@@ -1,6 +1,6 @@
 import type { Position } from '../../types'
 
-export class Router {
+class Router {
   id: string
   position: Position
 
@@ -9,3 +9,5 @@ export class Router {
     this.position = position
   }
 }
+
+export default Router;

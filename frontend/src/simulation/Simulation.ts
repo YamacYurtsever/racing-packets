@@ -1,10 +1,10 @@
-import { Host } from './Nodes/Host'
-import { Router } from './Nodes/Router'
+import Host from './Nodes/Host'
+import Router from './Nodes/Router'
 import type { NodeType, Position } from '../types'
 
 export type Node = Host | Router
 
-export class Simulation {
+class Simulation {
   hosts: Host[] = []
   routers: Router[] = []
 
@@ -26,3 +26,5 @@ export class Simulation {
     return this.nodeFactories[type](crypto.randomUUID(), position)
   }
 }
+
+export default Simulation;

@@ -2,17 +2,17 @@ import { useRef } from 'react'
 import { CssBaseline, ThemeProvider, Box } from '@mui/material'
 import { theme } from './theme'
 import { CanvasView, type CanvasViewHandle } from './canvas/CanvasView'
-import { Sidebar } from './components/Sidebar'
-import { Simulation } from './simulation/Simulation'
+import Sidebar from './components/Sidebar'
+import Simulation from './simulation/Simulation'
 import type { NodeType, Position } from './types'
 
-function App() {
+const App = () => {
   const simulation = useRef(new Simulation())
   const canvas = useRef<CanvasViewHandle>(null)
 
   function handleNodeDrop(type: NodeType, position: Position) {
     const node = simulation.current.place(type, position)
-    if (!node) return // cell already occupied
+    if (!node) return
     canvas.current?.place(type, position)
   }
 

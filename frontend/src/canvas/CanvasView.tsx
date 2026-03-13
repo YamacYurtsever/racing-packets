@@ -26,11 +26,10 @@ export const CanvasView = forwardRef<CanvasViewHandle, CanvasViewProps>(
       place(type: NodeType, { col, row }: Position) {
         const world = worldRef.current
         if (!world) return
-
         const { cellSize } = theme.canvas
         const g = new Graphics()
         g.rect(0, 0, cellSize, cellSize)
-        g.fill(theme.palette.node[type])
+        g.fill(theme.nodes[type].color)
         g.x = col * cellSize
         g.y = row * cellSize
         world.addChild(g)
