@@ -178,8 +178,8 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
 
     const drawGrid = (world: Container) => {
       const grid = new Graphics();
-      for (let col = 0; col <= gridCols; col++) grid.moveTo(col * cellSize, 0), grid.lineTo(col * cellSize, gridRows * cellSize);
-      for (let row = 0; row <= gridRows; row++) grid.moveTo(0, row * cellSize), grid.lineTo(gridCols * cellSize, row * cellSize);
+      for (let col = 0; col <= gridCols; col++) { grid.moveTo(col * cellSize, 0); grid.lineTo(col * cellSize, gridRows * cellSize); }
+      for (let row = 0; row <= gridRows; row++) { grid.moveTo(0, row * cellSize); grid.lineTo(gridCols * cellSize, row * cellSize); }
       grid.stroke({ color: gridColor, width: 1 });
       world.addChild(grid);
     };
@@ -220,7 +220,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
     };
   };
 
-  useEffect(initPixi, []);
+  useEffect(initPixi, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ──────────────────── Event Handlers ────────────────────
 
