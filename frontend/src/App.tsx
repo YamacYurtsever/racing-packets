@@ -17,12 +17,21 @@ const App = () => {
     canvas.current?.place(type, position);
   };
 
+  const handleEdgeCreate = (fromPos: Position, toPos: Position) => {
+    const fromNode = simulation.current.nodeAt(fromPos);
+    const toNode = simulation.current.nodeAt(toPos);
+    if (!fromNode || !toNode) return;
+    const edge = simulation.current.connect(fromNode, toNode);
+    if (!edge) return;
+    canvas.current?.drawEdge(fromPos, toPos);
+  };
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box sx={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'row' }}>
         <Sidebar />
-        <Canvas ref={canvas} onNodeDrop={handleNodeDrop} />
+        <Canvas ref={canvas} onNodeDrop={handleNodeDrop} onEdgeCreate={handleEdgeCreate} />
       </Box>
     </ThemeProvider>
   );

@@ -38,8 +38,7 @@ frontend/src/
 - [x] Drag-and-drop: snaps to grid, blocks occupied cells, renders node as full cell square
 - [x] World Container in PixiJS (panning = set world.x / world.y)
 - [x] Map panning (drag canvas to scroll world; clamped to grid bounds)
-- [ ] Tooltips on nodes on hover
-- [ ] Edge creation (click two nodes)
+- [ ] Edge creation
 - [ ] Packet sending (send along an edge)
 - [ ] Simulation loop (packet animation)
 

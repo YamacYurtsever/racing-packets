@@ -18,6 +18,14 @@ declare module '@mui/material/styles' {
       width: number
       background: string
       borderColor: string
+      tooltipCloseDelay: number
+    }
+    edge: {
+      color: string
+      width: number
+      selectedNodeColor: string
+      previewColor: string
+      previewWidth: number
     }
   }
 
@@ -25,6 +33,7 @@ declare module '@mui/material/styles' {
     nodes?: Record<NodeType, { color: string; icon: React.ReactNode; label?: string }>
     canvas?: Partial<Theme['canvas']>
     sidebar?: Partial<Theme['sidebar']>
+    edge?: Partial<Theme['edge']>
   }
 }
 
@@ -53,5 +62,13 @@ export const theme = createTheme({
     width: 120,
     background: '#121212',
     borderColor: '#484848',
+    tooltipCloseDelay: 80,
+  },
+  edge: {
+    color: '#aaaaaa',
+    width: 3,
+    selectedNodeColor: '#ffeb3b',
+    previewColor: '#ffffff55',
+    previewWidth: 2,
   },
 });
