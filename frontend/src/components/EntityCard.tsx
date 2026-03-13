@@ -24,6 +24,8 @@ export function EntityCard({ type }: EntityCardProps) {
   return (
     <Paper
       variant="outlined"
+      draggable
+      onDragStart={(e) => e.dataTransfer.setData('entityType', type)}
       sx={{
         display: 'flex',
         flexDirection: 'column',
