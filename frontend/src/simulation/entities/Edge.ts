@@ -1,5 +1,5 @@
 import Entity from './Entity';
-import Node from './Node';
+import Node from './nodes/Node';
 
 class Edge extends Entity {
   from: Node;

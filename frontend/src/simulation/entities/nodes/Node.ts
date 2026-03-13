@@ -1,5 +1,5 @@
-import type { Position } from '../../types';
-import Entity from './Entity';
+import type { Position } from '../../../types';
+import Entity from './../Entity';
 
 abstract class Node extends Entity {
   position: Position;
