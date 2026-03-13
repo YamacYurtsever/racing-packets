@@ -12,6 +12,7 @@ A browser-based network simulator. Users place Hosts and Routers on a canvas, co
 ## Directory Structure
 ```
 frontend/src/
+  theme.ts                      # Single source of truth for all constants (entity colors, canvas bg, sidebar width)
   types/index.ts                # EntityType, Position — shared across all layers
   simulation/
     Simulation.ts               # Central controller; holds all entity arrays
@@ -23,10 +24,14 @@ frontend/src/
   canvas/
     CanvasView.tsx              # React component that mounts a PixiJS Application
   components/
-    Toolbar.tsx                 # MUI ToggleButtonGroup for tool selection
-  App.tsx                       # Root: ThemeProvider + Toolbar + CanvasView
+    Sidebar.tsx                 # Left panel (width from theme) listing all entity cards
+    EntityCard.tsx              # Draggable card with icon + label per entity type
+  App.tsx                       # Root: ThemeProvider + Sidebar + CanvasView (row layout)
   main.tsx
 ```
+
+## Conventions
+- **No hardcoded constants anywhere.** All values (colors, sizes, etc.) live in `theme.ts` and are accessed via `useTheme()`.
 
 ## Architecture
 Two strict layers:
