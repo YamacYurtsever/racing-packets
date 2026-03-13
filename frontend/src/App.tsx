@@ -12,16 +12,16 @@ const App = () => {
   const canvas = useRef<CanvasHandle>(null);
 
   const handleNodeCreate = (type: NodeType, position: Position) => {
-    const node = simulation.current.place(type, position);
+    const node = simulation.current.createNode(type, position);
     if (!node) return;
     canvas.current?.drawNode(node.id, type, position);
   };
 
   const handleEdgeCreate = (fromId: string, toId: string) => {
-    const fromNode = simulation.current.nodeById(fromId);
-    const toNode = simulation.current.nodeById(toId);
+    const fromNode = simulation.current.getNodeById(fromId);
+    const toNode = simulation.current.getNodeById(toId);
     if (!fromNode || !toNode) return;
-    const edge = simulation.current.connect(fromNode, toNode);
+    const edge = simulation.current.createEdge(fromNode, toNode);
     if (!edge) return;
     canvas.current?.drawEdge(edge.id, fromId, toId, fromNode.position, toNode.position);
   };
