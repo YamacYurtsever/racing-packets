@@ -1,7 +1,7 @@
-export const ENTITY_TYPES = ['host', 'router', 'edge', 'packet'] as const
-export type EntityType = (typeof ENTITY_TYPES)[number]
+export const NODE_TYPES = ['host', 'router'] as const
+export type NodeType = (typeof NODE_TYPES)[number]
 
 export interface Position {
-  x: number
-  y: number
+  col: number
+  row: number
 }

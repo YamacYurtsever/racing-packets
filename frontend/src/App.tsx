@@ -1,12 +1,19 @@
+import { useRef } from 'react'
 import { CssBaseline, ThemeProvider, Box } from '@mui/material'
 import { theme } from './theme'
-import { CanvasView } from './canvas/CanvasView'
+import { CanvasView, type CanvasViewHandle } from './canvas/CanvasView'
 import { Sidebar } from './components/Sidebar'
-import type { EntityType, Position } from './types'
+import { Simulation } from './simulation/Simulation'
+import type { NodeType, Position } from './types'
 
 function App() {
-  function handleEntityDrop(type: EntityType, position: Position) {
-    console.log('dropped', type, position)
+  const simulation = useRef(new Simulation())
+  const canvas = useRef<CanvasViewHandle>(null)
+
+  function handleNodeDrop(type: NodeType, position: Position) {
+    const node = simulation.current.place(type, position)
+    if (!node) return // cell already occupied
+    canvas.current?.place(type, position)
   }
 
   return (
@@ -14,7 +21,7 @@ function App() {
       <CssBaseline />
       <Box sx={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'row' }}>
         <Sidebar />
-        <CanvasView onEntityDrop={handleEntityDrop} />
+        <CanvasView ref={canvas} onNodeDrop={handleNodeDrop} />
       </Box>
     </ThemeProvider>
   )

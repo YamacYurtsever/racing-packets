@@ -1,31 +1,27 @@
 import { Paper, Typography, Box, useTheme } from '@mui/material'
 import ComputerIcon from '@mui/icons-material/Computer'
 import HubIcon from '@mui/icons-material/Hub'
-import CableIcon from '@mui/icons-material/Cable'
-import InventoryIcon from '@mui/icons-material/Inventory2'
-import type { EntityType } from '../types'
+import type { NodeType } from '../types'
 
-const config: Record<EntityType, { label: string; icon: React.ReactNode }> = {
+const config: Record<NodeType, { label: string; icon: React.ReactNode }> = {
   host:   { label: 'Host',   icon: <ComputerIcon fontSize="large" /> },
   router: { label: 'Router', icon: <HubIcon fontSize="large" /> },
-  edge:   { label: 'Edge',   icon: <CableIcon fontSize="large" /> },
-  packet: { label: 'Packet', icon: <InventoryIcon fontSize="large" /> },
 }
 
-interface EntityCardProps {
-  type: EntityType
+interface NodeCardProps {
+  type: NodeType
 }
 
-export function EntityCard({ type }: EntityCardProps) {
+export function NodeCard({ type }: NodeCardProps) {
   const theme = useTheme()
   const { label, icon } = config[type]
-  const color = theme.palette.entity[type]
+  const color = theme.palette.node[type]
 
   return (
     <Paper
       variant="outlined"
       draggable
-      onDragStart={(e) => e.dataTransfer.setData('entityType', type)}
+      onDragStart={(e) => e.dataTransfer.setData('nodeType', type)}
       sx={{
         display: 'flex',
         flexDirection: 'column',

@@ -1,36 +1,28 @@
-import { Host } from './entities/Host'
-import { Router } from './entities/Router'
-import { Edge } from './entities/Edge'
-import { Packet } from './entities/Packet'
-import type { Position } from '../types'
+import { Host } from './Nodes/Host'
+import { Router } from './Nodes/Router'
+import type { NodeType, Position } from '../types'
+
+export type Node = Host | Router
 
 export class Simulation {
   hosts: Host[] = []
   routers: Router[] = []
-  edges: Edge[] = []
-  packets: Packet[] = []
 
-  addHost(position: Position): Host {
-    const host = new Host(crypto.randomUUID(), position)
-    this.hosts.push(host)
-    return host
+  private readonly occupied = new Set<string>()
+
+  private cellKey({ col, row }: Position): string {
+    return `${col},${row}`
   }
 
-  addRouter(position: Position): Router {
-    const router = new Router(crypto.randomUUID(), position)
-    this.routers.push(router)
-    return router
+  private readonly nodeFactories: Record<NodeType, (id: string, position: Position) => Node> = {
+    host:   (id, pos) => { const n = new Host(id, pos);   this.hosts.push(n);   return n },
+    router: (id, pos) => { const n = new Router(id, pos); this.routers.push(n); return n },
   }
 
-  addEdge(source: Host | Router, target: Host | Router): Edge {
-    const edge = new Edge(crypto.randomUUID(), source, target)
-    this.edges.push(edge)
-    return edge
-  }
-
-  addPacket(edge: Edge): Packet {
-    const packet = new Packet(crypto.randomUUID(), edge)
-    this.packets.push(packet)
-    return packet
+  place(type: NodeType, position: Position): Node | null {
+    const key = this.cellKey(position)
+    if (this.occupied.has(key)) return null
+    this.occupied.add(key)
+    return this.nodeFactories[type](crypto.randomUUID(), position)
   }
 }
