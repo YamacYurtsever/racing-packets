@@ -1,14 +1,15 @@
 import { useRef } from 'react'
 import { CssBaseline, ThemeProvider, Box } from '@mui/material'
 import { theme } from './theme'
-import { CanvasView, type CanvasViewHandle } from './canvas/CanvasView'
+import Canvas from './canvas/Canvas'
+import type { CanvasHandle } from './canvas/Canvas'
 import Sidebar from './components/Sidebar'
 import Simulation from './simulation/Simulation'
 import type { NodeType, Position } from './types'
 
 const App = () => {
   const simulation = useRef(new Simulation())
-  const canvas = useRef<CanvasViewHandle>(null)
+  const canvas = useRef<CanvasHandle>(null)
 
   function handleNodeDrop(type: NodeType, position: Position) {
     const node = simulation.current.place(type, position)
@@ -21,7 +22,7 @@ const App = () => {
       <CssBaseline />
       <Box sx={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'row' }}>
         <Sidebar />
-        <CanvasView ref={canvas} onNodeDrop={handleNodeDrop} />
+        <Canvas ref={canvas} onNodeDrop={handleNodeDrop} />
       </Box>
     </ThemeProvider>
   )
