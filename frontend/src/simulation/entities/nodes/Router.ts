@@ -1,12 +1,9 @@
 import type { Position } from '../../../types';
+import Node from '../Node';
 
-class Router {
-  id: string;
-  position: Position;
-
+class Router extends Node {
   constructor(id: string, position: Position) {
-    this.id = id;
-    this.position = position;
+    super(id, position);
   }
 }
 

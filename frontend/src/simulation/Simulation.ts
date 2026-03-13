@@ -1,9 +1,8 @@
 import Host from './entities/nodes/Host';
 import Router from './entities/nodes/Router';
 import Edge from './entities/Edge';
+import Node from './entities/Node';
 import type { NodeType, Position } from '../types';
-
-export type Node = Host | Router
 
 class Simulation {
   hosts: Host[] = [];

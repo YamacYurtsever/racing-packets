@@ -1,12 +1,12 @@
-import type { Node } from '../Simulation';
+import Entity from './Entity';
+import Node from './Node';
 
-class Edge {
-  id: string;
+class Edge extends Entity {
   from: Node;
   to: Node;
 
   constructor(id: string, from: Node, to: Node) {
-    this.id = id;
+    super(id);
     this.from = from;
     this.to = to;
   }

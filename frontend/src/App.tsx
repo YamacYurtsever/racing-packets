@@ -11,10 +11,10 @@ const App = () => {
   const simulation = useRef(new Simulation());
   const canvas = useRef<CanvasHandle>(null);
 
-  const handleNodeDrop = (type: NodeType, position: Position) => {
+  const handleNodeCreate = (type: NodeType, position: Position) => {
     const node = simulation.current.place(type, position);
     if (!node) return;
-    canvas.current?.place(node.id, type, position);
+    canvas.current?.drawNode(node.id, type, position);
   };
 
   const handleEdgeCreate = (fromId: string, toId: string) => {
@@ -31,7 +31,7 @@ const App = () => {
       <CssBaseline />
       <Box sx={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'row' }}>
         <Sidebar />
-        <Canvas ref={canvas} onNodeDrop={handleNodeDrop} onEdgeCreate={handleEdgeCreate} />
+        <Canvas ref={canvas} onNodeCreate={handleNodeCreate} onEdgeCreate={handleEdgeCreate} />
       </Box>
     </ThemeProvider>
   );
