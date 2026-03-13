@@ -62,6 +62,13 @@ export const CanvasView = forwardRef<CanvasViewHandle, CanvasViewProps>(
           app.stage.addChild(world)
           worldRef.current = world
 
+          const totalW = gridCols * cellSize
+          const totalH = gridRows * cellSize
+          const minX = -(totalW - container.offsetWidth)
+          const minY = -(totalH - container.offsetHeight)
+          world.x = Math.min(0, Math.max(minX, container.offsetWidth / 2 - totalW / 2))
+          world.y = Math.min(0, Math.max(minY, container.offsetHeight / 2 - totalH / 2))
+
           const grid = new Graphics()
           for (let col = 0; col <= gridCols; col++) {
             grid.moveTo(col * cellSize, 0)
