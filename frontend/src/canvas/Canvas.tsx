@@ -36,7 +36,6 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
   const lastPointer = useRef({ x: 0, y: 0 });
   const tooltipCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-
   // ──────────────────── State ────────────────────
 
   const [tooltip, setTooltip] = useState<NodeTooltipData | null>(null);
