@@ -14,7 +14,16 @@ const App = () => {
   const handleNodeDrop = (type: NodeType, position: Position) => {
     const node = simulation.current.place(type, position);
     if (!node) return;
-    canvas.current?.place(type, position);
+    canvas.current?.place(node.id, type, position);
+  };
+
+  const handleEdgeCreate = (fromId: string, toId: string) => {
+    const fromNode = simulation.current.nodeById(fromId);
+    const toNode = simulation.current.nodeById(toId);
+    if (!fromNode || !toNode) return;
+    const edge = simulation.current.connect(fromNode, toNode);
+    if (!edge) return;
+    canvas.current?.drawEdge(edge.id, fromId, toId, fromNode.position, toNode.position);
   };
 
   return (
@@ -22,7 +31,7 @@ const App = () => {
       <CssBaseline />
       <Box sx={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'row' }}>
         <Sidebar />
-        <Canvas ref={canvas} onNodeDrop={handleNodeDrop} />
+        <Canvas ref={canvas} onNodeDrop={handleNodeDrop} onEdgeCreate={handleEdgeCreate} />
       </Box>
     </ThemeProvider>
   );
