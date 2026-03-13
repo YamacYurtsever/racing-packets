@@ -154,10 +154,19 @@ Core ideas:
 - **Routing**: link-state by default. Topology changes trigger `convergence()` which re-floods LSAs across all routers and rebuilds routing tables via Dijkstra. Path for a packet is traced at send time using each router's routing table hop-by-hop.
 - **Tick loop**: PixiJS `Ticker` drives the simulation. Each frame, `simulation.tick(deltaMS)` advances packet progress; `Canvas` syncs Graphics positions. No React state is involved in the animation loop — all mutation is on PixiJS objects and Simulation refs.
 
+## Testing
+- Tests live in `frontend/tests/`, mirroring the `src/` structure (e.g. `tests/simulation/Simulation.test.ts`)
+- Only test the simulation layer (`simulation/`) — pure TypeScript with no React or PixiJS dependencies
+- Do not test Canvas or React components (require a browser environment, no meaningful logic to assert)
+- Write tests alongside new simulation code; for complex algorithmic work (routing, pathfinding) prefer writing tests first
+- Run `npm test` after any change to simulation logic before moving on
+
 ## Dev Commands
 ```bash
 cd frontend
-npm run dev      # start dev server
-npm run build    # type-check + build
-npm run lint     # lint
+npm run dev          # start dev server
+npm run build        # type-check + build
+npm run lint         # lint
+npm test             # run all tests (single pass)
+npm run test:watch   # run tests in watch mode
 ```
