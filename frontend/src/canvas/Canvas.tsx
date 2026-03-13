@@ -1,7 +1,9 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useTheme } from '@mui/material';
 import { Application, Container, Graphics } from 'pixi.js';
 import type { NodeType, Position } from '../types';
+import NodeTooltip from '../components/NodeTooltip';
+import type { NodeTooltipData } from '../components/NodeTooltip';
 
 export interface CanvasHandle {
   place(type: NodeType, position: Position): void
@@ -20,6 +22,8 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeDrop }, ref) => {
   const isPanning = useRef(false);
   const lastPointer = useRef({ x: 0, y: 0 });
 
+  const [tooltip, setTooltip] = useState<NodeTooltipData | null>(null);
+
   // -------------------- Imperative API for Parent --------------------
   const placeNode = (type: NodeType, { col, row }: Position) => {
     const world = worldRef.current;
@@ -29,6 +33,9 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeDrop }, ref) => {
     g.fill(theme.nodes[type].color);
     g.x = col * cellSize;
     g.y = row * cellSize;
+    g.eventMode = 'static';
+    g.on('pointerover', () => openTooltip(type, col, row));
+    g.on('pointerout', () => setTooltip(null));
     world.addChild(g);
   };
 
@@ -143,17 +150,30 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeDrop }, ref) => {
     onNodeDrop(type, { col, row });
   };
 
+  // -------------------- Tooltip --------------------
+  const openTooltip = (type: NodeType, col: number, row: number) => {
+    const container = containerRef.current;
+    const world = worldRef.current;
+    if (!container || !world) return;
+    const rect = container.getBoundingClientRect();
+    const x = rect.left + world.x + col * cellSize + cellSize / 2;
+    const y = rect.top + world.y + row * cellSize;
+    setTooltip({ type, col, row, x, y });
+  }
+
   // -------------------- Render Container --------------------
   return (
     <div
       ref={containerRef}
-      style={{ flex: 1, height: '100%', overflow: 'hidden', cursor: 'grab' }}
+      style={{ flex: 1, height: '100%', overflow: 'hidden', cursor: 'grab', position: 'relative' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
-    />
+    >
+      {tooltip && <NodeTooltip data={tooltip} />}
+    </div>
   );
 });
 
