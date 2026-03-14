@@ -44,16 +44,6 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
 
   const tooltip = useTooltip(worldRef, containerRef, cellSize, theme.sidebar.tooltipCloseDelay);
 
-  const cancelPending = () => {
-    if (!pendingSourceRef.current) return false;
-    deselectNode(pendingSourceRef.current.id);
-    clearPreviewLine();
-    pendingSourceRef.current = null;
-    return true;
-  };
-
-  const panning = usePanning(containerRef, worldRef, gridCols, gridRows, cellSize, isPointerDownOnNodeRef, cancelPending);
-
   // ──────────────────── Node Overlays & Preview ────────────────────
 
   const selectNode = (nodeId: string) => {
@@ -76,6 +66,16 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
   };
 
   const clearPreviewLine = () => previewLineRef.current?.clear();
+
+  const cancelPending = () => {
+    if (!pendingSourceRef.current) return false;
+    deselectNode(pendingSourceRef.current.id);
+    clearPreviewLine();
+    pendingSourceRef.current = null;
+    return true;
+  };
+
+  const panning = usePanning(containerRef, worldRef, gridCols, gridRows, cellSize, isPointerDownOnNodeRef, cancelPending);
 
   // ──────────────────── Entity Drawing ────────────────────
 
@@ -220,11 +220,12 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
       })
       .catch(() => {});
 
+    const packetGraphics = packetGraphicsRef.current;
     return () => {
       worldRef.current = null;
       edgeLayerRef.current = null;
       previewLineRef.current = null;
-      packetGraphicsRef.current.clear();
+      packetGraphics.clear();
       if (ready) app.destroy(true);
       else shouldDestroy = true;
     };

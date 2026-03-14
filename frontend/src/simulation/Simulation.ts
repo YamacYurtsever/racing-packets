@@ -227,21 +227,21 @@ class Simulation {
     }
 
     // Arrived at a non-destination host (shouldn't normally happen).
-    this.dropPacket(packet, 'no-route', arrivedAt.id);
+    this.dropPacket(packet, 'no-route');
   }
 
   private arriveAtRouter(packet: Packet, router: Router): void {
     // Decrement TTL.
     packet.ttl -= 1;
     if (packet.ttl <= 0) {
-      this.dropPacket(packet, 'ttl', router.id);
+      this.dropPacket(packet, 'ttl');
       this.emitICMP(packet, router.id, 'ttl');
       return;
     }
 
     // Enqueue into router buffer.
     if (router.queue.length >= router.bufferSize) {
-      this.dropPacket(packet, 'buffer-full', router.id);
+      this.dropPacket(packet, 'buffer-full');
       this.emitICMP(packet, router.id, 'buffer-full');
       return;
     }
@@ -276,7 +276,7 @@ class Simulation {
     }
   }
 
-  private dropPacket(packet: Packet, reason: DropReason, _atNodeId: string): void {
+  private dropPacket(packet: Packet, reason: DropReason): void {
     this.packets.delete(packet.id);
     this.onPacketDropped?.(packet, reason);
     debug.log('tick', 'packet dropped', { packetId: packet.id, reason });
