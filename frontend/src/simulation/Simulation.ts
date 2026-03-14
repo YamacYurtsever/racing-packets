@@ -3,7 +3,7 @@ import Router from './entities/nodes/Router';
 import Edge from './entities/Edge';
 import Packet from './entities/Packet';
 import Node from './entities/nodes/Node';
-import type { NodeType, PacketType, Position } from '../types';
+import type { DropReason, NodeType, PacketType, Position } from '../types';
 import debug from '../debug';
 import { convergence } from './routing/LinkState';
 
@@ -26,7 +26,7 @@ class Simulation {
 
   onPacketMoved: ((packet: Packet) => void) | null = null;
   onPacketArrived: ((packet: Packet) => void) | null = null;
-  onPacketDropped: ((packet: Packet, reason: 'no-route' | 'ttl' | 'buffer-full') => void) | null = null;
+  onPacketDropped: ((packet: Packet, reason: DropReason) => void) | null = null;
   onICMP: ((icmp: Packet) => void) | null = null;
 
   private nextSeq = 0;
@@ -276,13 +276,13 @@ class Simulation {
     }
   }
 
-  private dropPacket(packet: Packet, reason: 'no-route' | 'ttl' | 'buffer-full', _atNodeId: string): void {
+  private dropPacket(packet: Packet, reason: DropReason, _atNodeId: string): void {
     this.packets.delete(packet.id);
     this.onPacketDropped?.(packet, reason);
     debug.log('tick', 'packet dropped', { packetId: packet.id, reason });
   }
 
-  private emitICMP(original: Packet, fromRouterId: string, reason: 'no-route' | 'ttl' | 'buffer-full'): void {
+  private emitICMP(original: Packet, fromRouterId: string, reason: DropReason): void {
     const fromRouter = this.nodesById.get(fromRouterId) as Router;
     const nextHopToSrc = fromRouter.routingTable.get(original.srcId);
     if (!nextHopToSrc) return; // can't route ICMP back either
