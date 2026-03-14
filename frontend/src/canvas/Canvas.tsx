@@ -1,10 +1,12 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useTheme } from '@mui/material';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { NodeType, Position } from '../types';
 import NodeTooltip from '../components/NodeTooltip';
-import type { NodeTooltipData } from '../components/NodeTooltip';
 import type Simulation from '../simulation/Simulation';
+import useTooltip from './useTooltip';
+import usePanning from './usePanning';
+import syncPackets from './syncPackets';
 
 export interface CanvasHandle {
   drawNode(nodeId: string, type: NodeType, position: Position): void;
@@ -21,7 +23,10 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
   const theme = useTheme();
   const { cellSize, gridCols, gridRows, gridColor, background } = theme.canvas;
 
+  const cellCenter = (n: number) => n * cellSize + cellSize / 2;
+
   // ──────────────────── Refs ────────────────────
+
   const containerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<Container | null>(null);
   const edgeLayerRef = useRef<Container | null>(null);
@@ -34,30 +39,22 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
 
   const pendingSourceRef = useRef<{ id: string; type: NodeType; col: number; row: number } | null>(null);
   const isPointerDownOnNodeRef = useRef(false);
-  const isOverNodeRef = useRef(false);
-  const isPanning = useRef(false);
-  const lastPointer = useRef({ x: 0, y: 0 });
-  const tooltipCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ──────────────────── State ────────────────────
+  // ──────────────────── Hooks ────────────────────
 
-  const [tooltip, setTooltip] = useState<NodeTooltipData | null>(null);
+  const tooltip = useTooltip(worldRef, containerRef, cellSize, theme.sidebar.tooltipCloseDelay);
 
-  // ──────────────────── Helpers ────────────────────
-
-  const cellCenter = (n: number) => n * cellSize + cellSize / 2;
-
-  const scheduleTooltipClose = () => {
-    tooltipCloseTimer.current = setTimeout(() => {
-      if (!isOverNodeRef.current) setTooltip(null);
-    }, theme.sidebar.tooltipCloseDelay);
+  const cancelPending = () => {
+    if (!pendingSourceRef.current) return false;
+    deselectNode(pendingSourceRef.current.id);
+    clearPreviewLine();
+    pendingSourceRef.current = null;
+    return true;
   };
 
-  const cancelTooltipClose = () => {
-    if (!tooltipCloseTimer.current) return;
-    clearTimeout(tooltipCloseTimer.current);
-    tooltipCloseTimer.current = null;
-  };
+  const panning = usePanning(containerRef, worldRef, gridCols, gridRows, cellSize, isPointerDownOnNodeRef, cancelPending);
+
+  // ──────────────────── Node Overlays & Preview ────────────────────
 
   const selectNode = (nodeId: string) => {
     const overlay = nodeOverlaysRef.current.get(nodeId);
@@ -80,34 +77,12 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
 
   const clearPreviewLine = () => previewLineRef.current?.clear();
 
-  const openTooltip = (nodeId: string, type: NodeType, col: number, row: number) => {
-    cancelTooltipClose();
-    const container = containerRef.current;
-    const world = worldRef.current;
-    if (!container || !world) return;
-
-    const rect = container.getBoundingClientRect();
-    setTooltip({
-      type,
-      col,
-      row,
-      x: rect.left + world.x + cellCenter(col),
-      y: rect.top + world.y + row * cellSize,
-      onConnect: () => {
-        pendingSourceRef.current = { id: nodeId, type, col, row };
-        selectNode(nodeId);
-        setTooltip(null);
-      },
-    });
-  };
-
   // ──────────────────── Entity Drawing ────────────────────
 
   const drawNode = (nodeId: string, type: NodeType, { col, row }: Position) => {
     const world = worldRef.current;
     if (!world) return;
 
-    // Node graphics
     const g = new Graphics();
     g.rect(0, 0, cellSize, cellSize);
     g.fill(theme.nodes[type].color);
@@ -115,8 +90,15 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
     g.y = row * cellSize;
     g.eventMode = 'static';
 
-    g.on('pointerover', () => { isOverNodeRef.current = true; openTooltip(nodeId, type, col, row); });
-    g.on('pointerout', () => { isOverNodeRef.current = false; scheduleTooltipClose(); clearPreviewLine(); });
+    g.on('pointerover', () => {
+      tooltip.isOverNodeRef.current = true;
+      tooltip.open(type, col, row, () => {
+        pendingSourceRef.current = { id: nodeId, type, col, row };
+        selectNode(nodeId);
+        tooltip.setTooltip(null);
+      });
+    });
+    g.on('pointerout', () => { tooltip.isOverNodeRef.current = false; tooltip.scheduleClose(); clearPreviewLine(); });
     g.on('pointerdown', () => {
       isPointerDownOnNodeRef.current = true;
       const pending = pendingSourceRef.current;
@@ -135,7 +117,6 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
     nodeGraphicsRef.current.set(nodeId, g);
     world.addChild(g);
 
-    // Selection overlay
     const overlay = new Graphics();
     overlay.rect(0, 0, cellSize, cellSize);
     overlay.fill(0xffffff);
@@ -161,7 +142,6 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
       text: String(cost),
       style: { fill: theme.edge.costLabelColor, fontSize: theme.edge.costLabelFontSize, fontFamily: 'monospace' },
     });
-
     label.anchor.set(0);
     label.x = (cellCenter(from.col) + cellCenter(to.col)) / 2;
     label.y = (cellCenter(from.row) + cellCenter(to.row)) / 2 - theme.edge.costLabelOffset;
@@ -171,41 +151,6 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
   };
 
   useImperativeHandle(ref, () => ({ drawNode, drawEdge }));
-
-  // ──────────────────── Packet Sync ────────────────────
-
-  const syncPackets = (packetLayer: Container) => {
-    const current = simulation.getPackets();
-    const currentIds = new Set(current.map((p) => p.id));
-
-    for (const [id, g] of packetGraphicsRef.current) {
-      if (!currentIds.has(id)) {
-        packetLayer.removeChild(g);
-        g.destroy();
-        packetGraphicsRef.current.delete(id);
-      }
-    }
-
-    for (const packet of current) {
-      const edge = packet.currentEdge;
-      const fromPos = packet.fromNodeId === edge.from.id ? edge.from.position : edge.to.position;
-      const toPos   = packet.fromNodeId === edge.from.id ? edge.to.position   : edge.from.position;
-      const x = cellCenter(fromPos.col) + (cellCenter(toPos.col) - cellCenter(fromPos.col)) * packet.progress;
-      const y = cellCenter(fromPos.row) + (cellCenter(toPos.row) - cellCenter(fromPos.row)) * packet.progress;
-
-      let g = packetGraphicsRef.current.get(packet.id);
-      if (!g) {
-        g = new Graphics();
-        g.circle(0, 0, theme.packet.radius);
-        g.fill(theme.packet.colors[packet.type]);
-        g.eventMode = 'none';
-        packetLayer.addChild(g);
-        packetGraphicsRef.current.set(packet.id, g);
-      }
-      g.x = x;
-      g.y = y;
-    }
-  };
 
   // ──────────────────── PixiJS Setup ────────────────────
 
@@ -264,7 +209,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
             simulation.tick();
             accumulator -= msPerTick;
           }
-          syncPackets(packetLayer);
+          syncPackets(packetLayer, packetGraphicsRef.current, simulation, cellCenter, theme.packet.colors, theme.packet.radius);
         });
 
         app.canvas.style.width = '100%';
@@ -287,38 +232,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
 
   useEffect(initPixi, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ──────────────────── Event Handlers ────────────────────
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (isPointerDownOnNodeRef.current) { isPointerDownOnNodeRef.current = false; return; }
-    if (pendingSourceRef.current) { deselectNode(pendingSourceRef.current.id); clearPreviewLine(); pendingSourceRef.current = null; return; }
-
-    isPanning.current = true;
-    lastPointer.current = { x: e.clientX, y: e.clientY };
-    containerRef.current!.setPointerCapture(e.pointerId);
-    containerRef.current!.style.cursor = 'grabbing';
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isPanning.current) return;
-    const world = worldRef.current;
-    const container = containerRef.current;
-    if (!world || !container) return;
-
-    const dx = e.clientX - lastPointer.current.x;
-    const dy = e.clientY - lastPointer.current.y;
-
-    const minX = container.offsetWidth - gridCols * cellSize;
-    const minY = container.offsetHeight - gridRows * cellSize;
-    world.x = Math.min(0, Math.max(minX, world.x + dx));
-    world.y = Math.min(0, Math.max(minY, world.y + dy));
-    lastPointer.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handlePointerUp = () => {
-    isPanning.current = false;
-    containerRef.current!.style.cursor = 'grab';
-  };
+  // ──────────────────── Drop Handler ────────────────────
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -333,18 +247,25 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate
     onNodeCreate(type, { col, row });
   };
 
-  // ──────────────────── Render Canvas ────────────────────
+  // ──────────────────── Render ────────────────────
+
   return (
     <div
       ref={containerRef}
       style={{ flex: 1, height: '100%', overflow: 'hidden', cursor: 'grab', position: 'relative' }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
+      onPointerDown={panning.handlePointerDown}
+      onPointerMove={panning.handlePointerMove}
+      onPointerUp={panning.handlePointerUp}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
     >
-      {tooltip && <NodeTooltip data={tooltip} onMouseEnter={cancelTooltipClose} onMouseLeave={scheduleTooltipClose} />}
+      {tooltip.tooltip && (
+        <NodeTooltip
+          data={tooltip.tooltip}
+          onMouseEnter={tooltip.cancelClose}
+          onMouseLeave={tooltip.scheduleClose}
+        />
+      )}
     </div>
   );
 });
