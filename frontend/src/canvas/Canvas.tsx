@@ -1,13 +1,13 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useTheme } from '@mui/material';
-import { Application, Container, Graphics } from 'pixi.js';
+import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { NodeType, Position } from '../types';
 import NodeTooltip from '../components/NodeTooltip';
 import type { NodeTooltipData } from '../components/NodeTooltip';
 
 export interface CanvasHandle {
   drawNode(nodeId: string, type: NodeType, position: Position): void;
-  drawEdge(edgeId: string, fromId: string, toId: string, from: Position, to: Position): void;
+  drawEdge(edgeId: string, fromId: string, toId: string, from: Position, to: Position, cost: number): void;
 }
 
 interface CanvasProps {
@@ -27,7 +27,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
 
   const nodeGraphicsRef = useRef<Map<string, Graphics>>(new Map());
   const nodeOverlaysRef = useRef<Map<string, Graphics>>(new Map());
-  const edgeGraphicsRef = useRef<Map<string, { g: Graphics; fromId: string; toId: string }>>(new Map());
+  const edgeGraphicsRef = useRef<Map<string, { g: Graphics; label: Text; fromId: string; toId: string }>>(new Map());
 
   const pendingSourceRef = useRef<{ id: string; col: number; row: number } | null>(null);
   const isPointerDownOnNodeRef = useRef(false);
@@ -143,7 +143,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
     world.addChild(overlay);
   };
 
-  const drawEdge = (edgeId: string, fromId: string, toId: string, from: Position, to: Position) => {
+  const drawEdge = (edgeId: string, fromId: string, toId: string, from: Position, to: Position, cost: number) => {
     const edgeLayer = edgeLayerRef.current;
     if (!edgeLayer) return;
 
@@ -151,8 +151,19 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
     g.moveTo(cellCenter(from.col), cellCenter(from.row));
     g.lineTo(cellCenter(to.col), cellCenter(to.row));
     g.stroke({ color: theme.edge.color, width: theme.edge.width });
-    edgeGraphicsRef.current.set(edgeId, { g, fromId, toId });
     edgeLayer.addChild(g);
+
+    const label = new Text({
+      text: String(cost),
+      style: { fill: theme.edge.costLabelColor, fontSize: theme.edge.costLabelFontSize, fontFamily: 'monospace' },
+    });
+
+    label.anchor.set(0);
+    label.x = (cellCenter(from.col) + cellCenter(to.col)) / 2;
+    label.y = (cellCenter(from.row) + cellCenter(to.row)) / 2 - theme.edge.costLabelOffset;
+    edgeLayer.addChild(label);
+
+    edgeGraphicsRef.current.set(edgeId, { g, label, fromId, toId });
   };
 
   useImperativeHandle(ref, () => ({ drawNode, drawEdge }));

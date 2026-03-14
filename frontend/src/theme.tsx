@@ -26,6 +26,9 @@ declare module '@mui/material/styles' {
       selectedNodeOverlayAlpha: number
       previewColor: string
       previewWidth: number
+      costLabelColor: string
+      costLabelFontSize: number
+      costLabelOffset: number
     }
   }
 
@@ -70,5 +73,8 @@ export const theme = createTheme({
     selectedNodeOverlayAlpha: 0.35,
     previewColor: '#ffffff55',
     previewWidth: 2,
+    costLabelColor: '#ffffff55',
+    costLabelFontSize: 14,
+    costLabelOffset: 20,
   },
 });

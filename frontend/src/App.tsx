@@ -23,7 +23,7 @@ const App = () => {
     if (!fromNode || !toNode) return;
     const edge = simulation.current.createEdge(fromNode, toNode);
     if (!edge) return;
-    canvas.current?.drawEdge(edge.id, fromId, toId, fromNode.position, toNode.position);
+    canvas.current?.drawEdge(edge.id, fromId, toId, fromNode.position, toNode.position, edge.cost);
   };
 
   return (

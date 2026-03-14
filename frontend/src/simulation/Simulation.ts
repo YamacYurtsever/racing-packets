@@ -76,7 +76,7 @@ class Simulation {
     const edge = new Edge(crypto.randomUUID(), from, to);
     this.edgesById.set(edge.id, edge);
 
-    debug.log('createEdge', { id: edge.id, fromId: from.id, toId: to.id });
+    debug.log('createEdge', { id: edge.id, fromId: from.id, toId: to.id, cost: edge.cost });
     return edge;
   }
 

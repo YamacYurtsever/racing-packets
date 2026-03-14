@@ -100,6 +100,27 @@ describe('Simulation', () => {
       expect(sim.createEdge(b, a)).toBeNull();
     });
 
+    it('computes cost as Euclidean distance (horizontal)', () => {
+      const a = sim.createNode('host',   { col: 0, row: 0 })!;
+      const b = sim.createNode('router', { col: 3, row: 0 })!;
+      const edge = sim.createEdge(a, b)!;
+      expect(edge.cost).toBe(3);
+    });
+
+    it('computes cost as Euclidean distance (vertical)', () => {
+      const a = sim.createNode('host',   { col: 0, row: 0 })!;
+      const b = sim.createNode('router', { col: 0, row: 4 })!;
+      const edge = sim.createEdge(a, b)!;
+      expect(edge.cost).toBe(4);
+    });
+
+    it('computes cost as Euclidean distance (diagonal, rounded to 1 decimal)', () => {
+      const a = sim.createNode('host',   { col: 0, row: 0 })!;
+      const b = sim.createNode('router', { col: 3, row: 4 })!;
+      const edge = sim.createEdge(a, b)!;
+      expect(edge.cost).toBe(5); // 3-4-5 triangle
+    });
+
     it('assigns a unique id to each edge', () => {
       const a = sim.createNode('host',   { col: 0, row: 0 })!;
       const b = sim.createNode('router', { col: 1, row: 0 })!;
