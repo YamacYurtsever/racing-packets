@@ -31,7 +31,7 @@ const App = () => {
       <CssBaseline />
       <Box sx={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'row' }}>
         <Sidebar />
-        <Canvas ref={canvas} onNodeCreate={handleNodeCreate} onEdgeCreate={handleEdgeCreate} />
+        <Canvas ref={canvas} simulation={simulation.current} onNodeCreate={handleNodeCreate} onEdgeCreate={handleEdgeCreate} />
       </Box>
     </ThemeProvider>
   );

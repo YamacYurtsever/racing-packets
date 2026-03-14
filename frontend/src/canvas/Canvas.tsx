@@ -4,6 +4,7 @@ import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { NodeType, Position } from '../types';
 import NodeTooltip from '../components/NodeTooltip';
 import type { NodeTooltipData } from '../components/NodeTooltip';
+import type Simulation from '../simulation/Simulation';
 
 export interface CanvasHandle {
   drawNode(nodeId: string, type: NodeType, position: Position): void;
@@ -11,11 +12,12 @@ export interface CanvasHandle {
 }
 
 interface CanvasProps {
+  simulation: Simulation;
   onNodeCreate: (type: NodeType, position: Position) => void;
   onEdgeCreate: (fromId: string, toId: string) => void;
 }
 
-const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCreate }, ref) => {
+const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ simulation, onNodeCreate, onEdgeCreate }, ref) => {
   const theme = useTheme();
   const { cellSize, gridCols, gridRows, gridColor, background } = theme.canvas;
 
@@ -28,8 +30,9 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
   const nodeGraphicsRef = useRef<Map<string, Graphics>>(new Map());
   const nodeOverlaysRef = useRef<Map<string, Graphics>>(new Map());
   const edgeGraphicsRef = useRef<Map<string, { g: Graphics; label: Text; fromId: string; toId: string }>>(new Map());
+  const packetGraphicsRef = useRef<Map<string, Graphics>>(new Map());
 
-  const pendingSourceRef = useRef<{ id: string; col: number; row: number } | null>(null);
+  const pendingSourceRef = useRef<{ id: string; type: NodeType; col: number; row: number } | null>(null);
   const isPointerDownOnNodeRef = useRef(false);
   const isOverNodeRef = useRef(false);
   const isPanning = useRef(false);
@@ -91,7 +94,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
       x: rect.left + world.x + cellCenter(col),
       y: rect.top + world.y + row * cellSize,
       onConnect: () => {
-        pendingSourceRef.current = { id: nodeId, col, row };
+        pendingSourceRef.current = { id: nodeId, type, col, row };
         selectNode(nodeId);
         setTooltip(null);
       },
@@ -125,7 +128,8 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
     });
     g.on('pointermove', () => {
       const pending = pendingSourceRef.current;
-      if (pending && pending.id !== nodeId) drawPreviewLine(pending, { col, row });
+      if (pending && pending.id !== nodeId && (pending.type === 'router' || type === 'router'))
+        drawPreviewLine(pending, { col, row });
     });
 
     nodeGraphicsRef.current.set(nodeId, g);
@@ -167,6 +171,41 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
   };
 
   useImperativeHandle(ref, () => ({ drawNode, drawEdge }));
+
+  // ──────────────────── Packet Sync ────────────────────
+
+  const syncPackets = (packetLayer: Container) => {
+    const current = simulation.getPackets();
+    const currentIds = new Set(current.map((p) => p.id));
+
+    for (const [id, g] of packetGraphicsRef.current) {
+      if (!currentIds.has(id)) {
+        packetLayer.removeChild(g);
+        g.destroy();
+        packetGraphicsRef.current.delete(id);
+      }
+    }
+
+    for (const packet of current) {
+      const edge = packet.currentEdge;
+      const fromPos = packet.fromNodeId === edge.from.id ? edge.from.position : edge.to.position;
+      const toPos   = packet.fromNodeId === edge.from.id ? edge.to.position   : edge.from.position;
+      const x = cellCenter(fromPos.col) + (cellCenter(toPos.col) - cellCenter(fromPos.col)) * packet.progress;
+      const y = cellCenter(fromPos.row) + (cellCenter(toPos.row) - cellCenter(fromPos.row)) * packet.progress;
+
+      let g = packetGraphicsRef.current.get(packet.id);
+      if (!g) {
+        g = new Graphics();
+        g.circle(0, 0, theme.packet.radius);
+        g.fill(theme.packet.colors[packet.type]);
+        g.eventMode = 'none';
+        packetLayer.addChild(g);
+        packetGraphicsRef.current.set(packet.id, g);
+      }
+      g.x = x;
+      g.y = y;
+    }
+  };
 
   // ──────────────────── PixiJS Setup ────────────────────
 
@@ -214,6 +253,20 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
         edgeLayer.addChild(previewLine);
         previewLineRef.current = previewLine;
 
+        const packetLayer = new Container();
+        world.addChild(packetLayer);
+
+        const msPerTick = 1000 / theme.simulation.tickRate;
+        let accumulator = 0;
+        app.ticker.add((ticker) => {
+          accumulator += ticker.deltaMS;
+          while (accumulator >= msPerTick) {
+            simulation.tick();
+            accumulator -= msPerTick;
+          }
+          syncPackets(packetLayer);
+        });
+
         app.canvas.style.width = '100%';
         app.canvas.style.height = '100%';
         container.appendChild(app.canvas);
@@ -226,6 +279,7 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(({ onNodeCreate, onEdgeCrea
       worldRef.current = null;
       edgeLayerRef.current = null;
       previewLineRef.current = null;
+      packetGraphicsRef.current.clear();
       if (ready) app.destroy(true);
       else shouldDestroy = true;
     };

@@ -81,6 +81,18 @@ describe('Simulation', () => {
       expect(edge?.to).toBe(b);
     });
 
+    it('returns null when neither node is a router', () => {
+      const a = sim.createNode('host', { col: 0, row: 0 })!;
+      const b = sim.createNode('host', { col: 1, row: 0 })!;
+      expect(sim.createEdge(a, b)).toBeNull();
+    });
+
+    it('allows a non-router to connect to a router', () => {
+      const a = sim.createNode('host',   { col: 0, row: 0 })!;
+      const b = sim.createNode('router', { col: 1, row: 0 })!;
+      expect(sim.createEdge(a, b)).not.toBeNull();
+    });
+
     it('returns null for a self-loop', () => {
       const a = sim.createNode('host', { col: 0, row: 0 })!;
       expect(sim.createEdge(a, a)).toBeNull();
@@ -128,6 +140,39 @@ describe('Simulation', () => {
       const e1 = sim.createEdge(a, b)!;
       const e2 = sim.createEdge(b, c)!;
       expect(e1.id).not.toBe(e2.id);
+    });
+  });
+
+  // ──────────────────── neighbors ────────────────────
+
+  describe('neighbors', () => {
+    it('returns empty array for a node with no edges', () => {
+      const a = sim.createNode('host', { col: 0, row: 0 })!;
+      expect(sim.neighbors(a.id)).toEqual([]);
+    });
+
+    it('returns both neighbors after connecting two edges', () => {
+      const a = sim.createNode('host',   { col: 0, row: 0 })!;
+      const b = sim.createNode('router', { col: 1, row: 0 })!;
+      const c = sim.createNode('router', { col: 2, row: 0 })!;
+      const e1 = sim.createEdge(a, b)!;
+      const e2 = sim.createEdge(a, c)!;
+      const neighbors = sim.neighbors(a.id);
+      expect(neighbors).toHaveLength(2);
+      expect(neighbors).toContainEqual({ neighbor: b, edge: e1 });
+      expect(neighbors).toContainEqual({ neighbor: c, edge: e2 });
+    });
+
+    it('is bidirectional — both endpoints see each other', () => {
+      const a = sim.createNode('host',   { col: 0, row: 0 })!;
+      const b = sim.createNode('router', { col: 1, row: 0 })!;
+      const edge = sim.createEdge(a, b)!;
+      expect(sim.neighbors(a.id)).toContainEqual({ neighbor: b, edge });
+      expect(sim.neighbors(b.id)).toContainEqual({ neighbor: a, edge });
+    });
+
+    it('returns [] for an unknown node id', () => {
+      expect(sim.neighbors('nonexistent')).toEqual([]);
     });
   });
 

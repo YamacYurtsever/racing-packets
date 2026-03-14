@@ -2,7 +2,7 @@ import { createTheme } from '@mui/material';
 import ComputerIcon from '@mui/icons-material/Computer';
 import HubIcon from '@mui/icons-material/Hub';
 import React from 'react';
-import type { NodeType } from './types';
+import type { NodeType, PacketType } from './types';
 
 declare module '@mui/material/styles' {
   interface Theme {
@@ -30,6 +30,13 @@ declare module '@mui/material/styles' {
       costLabelFontSize: number
       costLabelOffset: number
     }
+    simulation: {
+      tickRate: number   // ticks per second
+    }
+    packet: {
+      radius: number
+      colors: Record<PacketType, string>
+    }
   }
 
   interface ThemeOptions {
@@ -37,6 +44,8 @@ declare module '@mui/material/styles' {
     canvas?: Partial<Theme['canvas']>
     sidebar?: Partial<Theme['sidebar']>
     edge?: Partial<Theme['edge']>
+    simulation?: Partial<Theme['simulation']>
+    packet?: Partial<Theme['packet']>
   }
 }
 
@@ -76,5 +85,17 @@ export const theme = createTheme({
     costLabelColor: '#ffffff55',
     costLabelFontSize: 14,
     costLabelOffset: 20,
+  },
+  simulation: {
+    tickRate: 20,
+  },
+  packet: {
+    radius: 6,
+    colors: {
+      data: '#ffffff',
+      ack:  '#66bb6a',
+      lsa:  '#ffca28',
+      icmp: '#ef5350',
+    },
   },
 });
